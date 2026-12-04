@@ -205,8 +205,8 @@ bash tools/package.sh v1.0.0
 
 The tests run on a regular PC. `.github/workflows/build.yml` lists them all. `tests/build_sim.sh` and
 `tests/run_sim.sh` run the actual app against fake DS hardware and save a picture of every screen.
-`DESIGN.md` has the layout rules the screens follow. Pushing a tag that starts with `v` builds a
-release.
+`DESIGN.md` has the layout rules the screens follow. A new version heading at the top of `CHANGELOG.md` gets built and
+published as a release when it lands on `main` (pushing a `v` tag works too).
 
 ## Made with AI, and open for you to improve
 
