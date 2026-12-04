@@ -1,0 +1,17 @@
+# DS-FL kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+01 Kick - boom bap kick.wav|Kick|0
+02 808 - Halo.wav|808|60
+03 Snare - FTW.wav|Snare|0
+04 Clap - LiveJournal.wav|Clap|0
+05 Hat - Hairspray.wav|Hat|0
+06 OpenHat - 18.wav|OpenHat|0
+07 Perc - generic rimshot.wav|Perc|0
+08 Crash - 10.wav|Crash|0
+09 Kick2 - boom bap kick.wav|Kick2|0
+10 808 2 - Psychonauts.wav|808 2|60
+11 Snare2 - Spergy.wav|Snare2|0
+12 Clap2 - Redbox.wav|Clap2|0
+13 Hat2 - Samurai Jack.wav|Hat2|0
+14 OpenHt2 - 38.wav|OpenHt2|0
+15 Chant - Hey.wav|Chant|0
+16 FX - HUH.wav|FX|0

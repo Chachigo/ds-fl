@@ -1,0 +1,17 @@
+# DS-FL kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+01 Kick - boom bap kick.wav|Kick|0
+02 808 - DSLDrop.wav|808|60
+03 Snare - ErrorClap.wav|Snare|0
+04 Clap - DangerFlip.wav|Clap|0
+05 Hat - DSLight2.wav|Hat|0
+06 OpenHat - FXpath.wav|OpenHat|0
+07 Perc - Congaa.wav|Perc|0
+08 Crash - Jazz Ride.wav|Crash|0
+09 Kick2 - boom bap kick.wav|Kick2|0
+10 808 2 - Overload.wav|808 2|60
+11 Snare2 - PulseSnare.wav|Snare2|0
+12 Clap2 - SNESDrop.wav|Clap2|0
+13 Hat2 - SignalTap.wav|Hat2|0
+14 OpenHt2 - OpenY2.wav|OpenHt2|0
+15 Chant - Breath2.wav|Chant|0
+16 FX - Crunked.wav|FX|0

@@ -1,0 +1,27 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 140
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Always
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortEnumsOnASingleLine: true
+IndentCaseLabels: false
+PointerAlignment: Right
+SortIncludes: Never
+AlignTrailingComments: false
+AlignConsecutiveMacros: None
+SpaceBeforeParens: ControlStatements
+Cpp11BracedListStyle: false
+IndentPPDirectives: None
+BinPackArguments: true
+BinPackParameters: true
+AlignAfterOpenBracket: DontAlign
+ContinuationIndentWidth: 8
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+InsertBraces: false

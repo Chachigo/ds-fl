@@ -1,0 +1,55 @@
+#ifndef DSFL_THEME_H
+#define DSFL_THEME_H
+
+#include "gfx.h"
+
+#define C_DESK HEXC(0x1E2427)
+#define C_WIN HEXC(0x343D43)
+#define C_WIN_DARK HEXC(0x2A3237)
+#define C_TITLE_TOP HEXC(0x4A555D)
+#define C_TITLE_BOT HEXC(0x3B454C)
+#define C_BORDER HEXC(0x1A1F22)
+#define C_HILITE HEXC(0x56626A)
+#define C_TEXT HEXC(0xDCE2E6)
+#define C_TEXT_DIM HEXC(0x8E989F)
+#define C_TEXT_DARK HEXC(0x1E2427)
+#define C_ACCENT HEXC(0xF7941D)
+#define C_ACCENT_DIM HEXC(0x8C5A22)
+#define C_GREEN HEXC(0x7DD34F)
+#define C_PLAY HEXC(0x76C043)
+#define C_REC HEXC(0xE0574F)
+
+#define C_BTN_TOP HEXC(0x66727A)
+#define C_BTN_BOT HEXC(0x535E66)
+#define C_BTN_SEL_TOP HEXC(0x7E8B93)
+#define C_BTN_SEL_BOT HEXC(0x67737B)
+
+#define C_STEP_A HEXC(0x5B666E)
+#define C_STEP_B HEXC(0x76565F)
+#define C_STEP_A_DK HEXC(0x4A545B)
+#define C_STEP_B_DK HEXC(0x5F454D)
+#define C_STEP_ON HEXC(0xDDE3E8)
+#define C_STEP_ON_DK HEXC(0xB6BEC4)
+
+#define C_PR_BG HEXC(0x34444B)
+#define C_PR_BLACK HEXC(0x2C3A40)
+#define C_PR_BEAT HEXC(0x3F5058)
+#define C_PR_BAR HEXC(0x55676F)
+#define C_NOTE HEXC(0x93D66B)
+#define C_NOTE_DK HEXC(0x5E9440)
+#define C_NOTE_SEL HEXC(0xF07F75)
+#define C_NOTE_SEL_DK HEXC(0xA44E47)
+#define C_GHOST HEXC(0x6F8790)
+#define C_KEY_WHITE HEXC(0xE6E9EB)
+#define C_KEY_BLACK HEXC(0x262B2E)
+#define KEYC(c) (skin_is_light() ? (Col)((c) & 0x7FFF) : (c))
+
+#define C_PL_BG HEXC(0x3A444B)
+#define C_PL_BG2 HEXC(0x353F46)
+#define C_LCD_BG HEXC(0x14191B)
+
+static const uint32_t k_patHex[16] = { 0x6C7FC4, 0x5FA6C7, 0x58B39A, 0x7CB65C, 0xB9B556, 0xC9935A, 0xC66E5E, 0xBE6290, 0x9A6CC2, 0x6F8F9E,
+    0x8EA16A, 0xB48A6B, 0x7D7FA8, 0x5E9C8C, 0xA87A9E, 0x8C8C8C };
+#define PAT_COL(i) HEXC(k_patHex[(i) & 15])
+
+#endif

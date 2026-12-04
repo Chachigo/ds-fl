@@ -1,0 +1,8 @@
+build/
+*.nds
+*.elf
+*.map
+__pycache__/
+*.pyc
+library/
+dist/

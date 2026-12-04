@@ -1,0 +1,90 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q timgm6mb-soundfont ffmpeg clang-format
+          pip install -q numpy scipy pillow
+      - name: Formatting
+        run: clang-format --dry-run -Werror source/*.c source/*.h source/syrum/*.c source/syrum/*.h tests/*.c tools/sounds/*.c
+      - name: Generated files are up to date
+        run: python3 tools/gen_web_page.py && git diff --exit-code source/web_page_data.h
+      - name: General MIDI bank
+        run: |
+          gcc -O2 -Isource tools/sounds/adpcm_enc.c -o /tmp/adpcm_enc
+          python3 tools/sounds/gm.py /usr/share/sounds/sf2/TimGM6mb.sf2 library
+      - name: Unit tests
+        working-directory: tests
+        run: |
+          gcc -std=gnu99 -O2 -I../source host_test.c ../source/engine.c ../source/wav.c ../source/synthkit.c ../source/project.c ../source/chop.c -lm -o host_test && ./host_test
+          gcc -std=gnu99 -O2 -I../source mixer_test.c ../source/engine.c ../source/mixer.c ../source/synthkit.c ../source/project.c ../source/export.c ../source/instr.c -lm -o mixer_test && ./mixer_test
+          gcc -std=gnu99 -O2 -I../source web_test.c ../source/web.c ../source/midi.c ../source/engine.c ../source/project.c -lm -o web_test && ./web_test
+          gcc -std=gnu99 -O2 -I../source midi_import_test.c ../source/midi_import.c ../source/engine.c ../source/project.c ../source/wav.c -lm -o midi_import_test && ./midi_import_test ../library
+          gcc -std=gnu99 -O2 -I../source bank_check.c ../source/engine.c ../source/mixer.c ../source/synthkit.c ../source/project.c ../source/export.c ../source/instr.c ../source/wav.c -lm -o bank_check && ./bank_check ../library
+          node sf2_convert_test.js /tmp/sf2bank /usr/share/sounds/sf2/TimGM6mb.sf2 && ./bank_check /tmp/sf2bank
+          gcc -std=gnu99 -O2 -I../source syrum_test.c ../source/engine.c ../source/mixer.c ../source/synthkit.c ../source/project.c ../source/export.c ../source/instr.c ../source/syrum/synth.c ../source/syrum/presets.c ../source/syrum/params.c -lm -o syrum_test && ./syrum_test
+      - name: Screen tour and UI audit
+        run: |
+          bash tests/build_sim.sh
+          bash tests/run_sim.sh
+          python3 tests/ui_audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: library
+          path: library
+
+  build:
+    runs-on: ubuntu-latest
+    container: skylyrac/blocksds:slim-v1.25.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build DS-FL.nds
+        run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DS-FL
+          path: DS-FL.nds
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: DS-FL
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: library
+          path: library
+      - name: Package
+        run: |
+          cp out/DS-FL.nds DS-FL.nds
+          bash tools/package.sh "$GITHUB_REF_NAME" library dist
+          cp DS-FL.nds "dist/DS-FL-${GITHUB_REF_NAME}.nds"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk "/^## ${GITHUB_REF_NAME#v}/{f=1;next} /^## /{f=0} f" CHANGELOG.md > notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "DS-FL ${GITHUB_REF_NAME}" --notes-file notes.md
+          fi

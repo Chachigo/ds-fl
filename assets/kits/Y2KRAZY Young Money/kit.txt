@@ -1,0 +1,17 @@
+# DS-FL kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+01 Kick - Hollygrove Boom Kick.wav|Kick|0
+02 808 - Hollygrove Thunder 808.wav|808|60
+03 Snare - Wheezy Pop Snare.wav|Snare|0
+04 Clap - Weezy Mode Clap.wav|Clap|0
+05 Hat - Rollin Tic Hi-Hat.wav|Hat|0
+06 OpenHat - Weezy Tic Open Hat.wav|OpenHat|0
+07 Perc - BOM Rimshot Perc.wav|Perc|0
+08 Crash - Akachi.wav|Crash|0
+09 Kick2 - Syrup Stomp Kick.wav|Kick2|0
+10 808 2 - Carter Depth 808.wav|808 2|60
+11 Snare2 - Mixtape Crack Snare.wav|Snare2|0
+12 Clap2 - Tour Money Clap.wav|Clap2|0
+13 Hat2 - Stunt Season Hi-Hat.wav|Hat2|0
+14 OpenHt2 - Rebirth Air Open Hat.wav|OpenHt2|0
+15 Yea - Yea.wav|Yea|0
+16 Rise - DrummaRise.wav|Rise|0
