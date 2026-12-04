@@ -477,7 +477,7 @@ void pl_touch(App *a, Input *in)
         int t = (y - TRK_Y) / TRK_H;
         if (t >= DSFL_PL_TRACKS) return;
         if (x < HDR_W) {
-            if (in->held & KEY_L) p->plMute = (uint8_t)(p->plMute == (uint8_t) ~(1u << t) ? 0 : ~(1u << t));
+            if (in->held & KEY_L) p->plMute = (uint8_t)(p->plMute == (uint8_t)(0xFFu ^ (1u << t)) ? 0 : (0xFFu ^ (1u << t)));
             else p->plMute ^= (uint8_t)(1u << t);
             ui_mark_all(a);
             return;

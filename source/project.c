@@ -72,7 +72,8 @@ static void chunk_end(W *w, uint32_t at)
 uint32_t project_serialize(const Project *p, uint8_t *buf, uint32_t cap)
 {
     W w = { buf, 0, cap, 0 };
-    for (int i = 0; i < 4; i++) w8(&w, (uint8_t) "DSFL"[i]);
+    static const char magic[] = "DSFL";
+    for (int i = 0; i < 4; i++) w8(&w, (uint8_t)magic[i]);
     w16(&w, PRJ_VERSION);
 
     uint32_t c = chunk_begin(&w, "HEAD");
