@@ -4,6 +4,15 @@
 
 First public release.
 
+**Download `DS-FL-v1.0.0.zip` below.** Unzip it, copy the `dsfl` folder to the root of your SD card (next
+to `_nds`), then open `dsfl/DS-FL.nds` from TWiLight Menu++. You'll need about 40 MB free. Full steps are
+in `HOW TO INSTALL.txt` inside the zip.
+
+I built this with AI, so it's not perfect. If something breaks, open an issue. And if you want to make it
+better, go for it: fork it, change it, send me what you make.
+
+What's in it:
+
 - Channel rack (16 channels, up to 64 steps, rolls, velocity graph), piano roll with slides, playlist with
   pattern and audio clips, mixer with 8 inserts, EQ, delay, reverb, sidechain and a soft clipper on the master.
 - Instruments: Sampler with slicer and tempo sync, DS Synth, Wave Draw, the built-in DS Rompler, the
