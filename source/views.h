@@ -7,7 +7,15 @@
 
 // Layouts are written for the DS (256x192) and scale with the screen: SX for x and widths on
 // the bottom screen, TX on the top one, SY for y and heights on both. Identity on the DS.
-#define SX(v) ((v) * BW / 256)
+// LW: the bottom screen's layout width. In tweak mode the editor views move to the top screen
+// and are laid out for it (ui_draw sets g_lw = TW while it draws them).
+#ifdef DSFL_WIDE
+extern int g_lw;
+#define LW g_lw
+#else
+#define LW BW
+#endif
+#define SX(v) ((v) * LW / 256)
 #define TX(v) ((v) * TW / 256)
 #define SY(v) ((v) * GH / 192)
 

@@ -204,8 +204,22 @@ void DC_FlushRange(const void *b, u32 s)
 }
 bool fatInitDefault(void) { return true; }
 void defaultExceptionHandler(void) {}
+#ifdef DSFL_WIDE
+static int s_mainOnTop; // as on the 3DS (nds3ds.c): Syrum's swap puts g_bot, 400 wide, on top
+void lcdMainOnBottom(void)
+{
+    s_mainOnTop = 0;
+    g_bot.w = BW;
+}
+void lcdMainOnTop(void)
+{
+    s_mainOnTop = 1;
+    g_bot.w = TW;
+}
+#else
 void lcdMainOnBottom(void) {}
 void lcdMainOnTop(void) {}
+#endif
 void videoSetMode(u32 m) { (void)m; }
 void videoSetModeSub(u32 m) { (void)m; }
 void vramSetBankA(VRAM_A_TYPE a) { (void)a; }
@@ -363,13 +377,13 @@ void ui_present(int bot, int top)
     if (bot) ui_take_bands(0, y0, y1);
     if (top) ui_take_bands(1, y0, y1);
 }
-static void dump_surf(FILE *f, const Surf *s)
+static void dump_surf(FILE *f, const Surf *s, int x0, int w)
 {
     static u16 row[GW];
     for (int y = 0; y < GH; y++) {
         const u16 *p = s->px + y * GW;
         if (skin_apply(p, row, GW)) p = row;
-        for (int x = 0; x < TW; x++) put_px(f, x < s->w ? p[x] : 0);
+        for (int x = 0; x < TW; x++) put_px(f, x < w ? p[x0 + x] : 0);
     }
 }
 static void dump(const char *name)
@@ -378,9 +392,12 @@ static void dump(const char *name)
     snprintf(p, sizeof(p), "/tmp/sim/%s.ppm", name);
     FILE *f = fopen(p, "wb");
     fprintf(f, "P6 %d %d 255\n", TW, GH * 2 + 4);
-    dump_surf(f, &g_top);
+    // the two screens as the 3DS shows them (ui_3ds.c)
+    if (s_mainOnTop) dump_surf(f, &g_bot, 0, g_bot.w);
+    else dump_surf(f, &g_top, 0, TW);
     for (int i = 0; i < TW * 4; i++) put_px(f, 0);
-    dump_surf(f, &g_bot);
+    if (s_mainOnTop) dump_surf(f, &g_top, (TW - BW) / 2, BW);
+    else dump_surf(f, &g_bot, 0, BW);
     fclose(f);
 }
 #else

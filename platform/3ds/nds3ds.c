@@ -163,8 +163,17 @@ void touchRead(DsTouch *d)
 }
 
 // --- screens: handled by ui_3ds.c, the DS video calls are no-ops.
-void lcdMainOnBottom(void) { g_dsfl_main_on_top = 0; }
-void lcdMainOnTop(void) { g_dsfl_main_on_top = 1; }
+// Syrum's screen swap: g_bot (its editor) goes to the top screen and takes its width.
+void lcdMainOnBottom(void)
+{
+    g_dsfl_main_on_top = 0;
+    g_bot.w = BW;
+}
+void lcdMainOnTop(void)
+{
+    g_dsfl_main_on_top = 1;
+    g_bot.w = TW;
+}
 void videoSetMode(u32 m) { (void)m; }
 void videoSetModeSub(u32 m) { (void)m; }
 void vramSetBankA(int a) { (void)a; }

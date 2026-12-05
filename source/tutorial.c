@@ -143,7 +143,7 @@ static int targets(App *a, TRect *out)
     }
 }
 
-#define MW_X ((BW - 160) / 2) // tutorial menu window
+#define MW_X ((LW - 160) / 2) // tutorial menu window
 #define MW_Y SY(46)
 void tut_draw_bot(App *a, Surf *s)
 {

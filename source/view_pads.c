@@ -579,7 +579,7 @@ void pads_touch(App *a, Input *in)
             app_status(a, a->padRec == 1   ? "REC (layer): each pass adds to what's there"
                           : a->padRec == 2 ? "REC (replace): your first hit wipes that part"
                                            : "REC off");
-        } else if (a->padMode == 0 && x >= BW - 28) {
+        } else if (a->padMode == 0 && x >= LW - 28) {
             if (slicer_ch(a) >= 0) {
                 a->padSlicer = -1;
                 app_status(a, "Pads play channels");
@@ -615,7 +615,7 @@ void pads_touch(App *a, Input *in)
     }
     if (a->padMode == 2) {
         if (in->startY < XY_Y0) return;
-        int nx = x * 256 / BW, ny = y - XY_Y0;
+        int nx = x * 256 / LW, ny = y - XY_Y0;
         nx = nx < 0 ? 0 : nx > 255 ? 255 : nx;
         ny = ny < 0 ? 0 : ny > XY_H - 1 ? XY_H - 1 : ny;
         if (nx != a->xyX || ny != a->xyY || !a->xyActive) {

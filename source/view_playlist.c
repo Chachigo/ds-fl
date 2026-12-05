@@ -11,7 +11,7 @@
 #define TRK_H SY(18)
 #define HDR_W SX(40)
 #define BAR_W SX(19)
-#define VIS_BARS ((BW - HDR_W) / BAR_W)
+#define VIS_BARS ((LW - HDR_W) / BAR_W)
 #define TB ((TITLE_H - 16) / 2) // title-bar buttons: y offset (0 on the DS)
 
 enum { D_NONE, D_SCROLL, D_CLIP, D_ERASE, D_RESIZE, D_RULER, D_LOOP };
@@ -443,10 +443,10 @@ void pl_touch(App *a, Input *in)
             } else if (x >= SX(156) - 1 && x < SX(170)) {
                 a->plBrushAudio = -1;
                 a->plBrush = (a->plBrush + DSFL_PATTERNS - 1) % DSFL_PATTERNS;
-            } else if (x >= BW - 16) {
+            } else if (x >= LW - 16) {
                 a->plBrushAudio = -1;
                 a->plBrush = (a->plBrush + 1) % DSFL_PATTERNS;
-            } else if (x >= SX(170) && x < BW - 16 && a->plBrushAudio < 0) act_set_pattern(a, a->plBrush);
+            } else if (x >= SX(170) && x < LW - 16 && a->plBrushAudio < 0) act_set_pattern(a, a->plBrush);
             ui_mark_all(a);
             return;
         }

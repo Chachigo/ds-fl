@@ -12,6 +12,9 @@
 
 static Col s_botPx[GW * GH], s_topPx[GW * GH];
 Surf g_bot = { s_botPx, BW, GH }, g_top = { s_topPx, TW, GH };
+#ifdef DSFL_WIDE
+int g_lw = BW;
+#endif
 // Which screen buffer a surface (or a gfx_sub window of it) draws into: 1 = top.
 static int scr_of(const Surf *s) { return s->px >= s_topPx && s->px < s_topPx + GW * GH; }
 static Col *base_of(const Surf *s) { return scr_of(s) ? s_topPx : s_botPx; }
@@ -1005,11 +1008,9 @@ int ui_draw(App *a)
     frame++;
     int sw = swapped(a);
     Surf *vs = sw ? &g_top : &g_bot, *ps = sw ? &g_bot : &g_top;
-    static Surf s_vsub; // tweak mode: the editor (laid out for the bottom screen) centred on the top one
-    if (sw && TW != BW) {
-        s_vsub = gfx_sub(&g_top, (TW - BW) / 2, 0, BW, GH);
-        vs = &s_vsub;
-    }
+#ifdef DSFL_WIDE
+    g_lw = vs->w; // tweak mode: the editor views are laid out for the top screen
+#endif
     int vbit = sw ? 2 : 1, pbit = sw ? 1 : 2;
     if (a->dd && !sw) a->headDirty = 0;
     int botFull = 0;
@@ -1061,7 +1062,6 @@ int ui_draw(App *a)
     } else if (a->dirtyBot) {
         out |= vbit;
         if (!sw) botFull = 1;
-        if (vs == &s_vsub) gfx_fill(&g_top, 0, 0, TW, GH, C_DESK);
         draw_view(a, vs);
         ui_rows(vs, 0, GH);
         s_ovValid[0] = has_heads(a, 0);
@@ -1081,6 +1081,9 @@ int ui_draw(App *a)
         }
     }
 
+#ifdef DSFL_WIDE
+    g_lw = BW;
+#endif
     int panelFull = a->dirtyTop && !(a->touchHeld && frame - lastPanel < 3);
     if (panelFull) {
         out |= pbit;

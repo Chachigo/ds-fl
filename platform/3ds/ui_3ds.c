@@ -9,7 +9,7 @@ extern int g_dsfl_main_on_top; // set by lcdMainOnTop/lcdMainOnBottom (nds3ds.c)
 static int s_shownOnTop = -1;
 
 // Native layout (DSFL_WIDE): g_top is 400x240 for the top screen, g_bot 320x240 for the bottom one,
-// copied 1:1. Syrum's screen swap shows g_bot centred on the top screen and the middle
+// copied 1:1. Syrum's screen swap shows g_bot (then 400 wide) on the top screen and the middle
 // 320 columns of g_top (where Syrum lays out its overview) on the bottom one.
 #define SWAP_OX ((TW - BW) / 2)
 
@@ -61,7 +61,7 @@ void ui_present(int bot, int top)
     if (bot || full) {
         int n = ui_take_bands(0, y0, y1);
         if (full) n = 1, y0[0] = 0, y1[0] = GH;
-        for (int i = 0; i < n; i++) copy_rows(&g_bot, 0, BW, onTop ? GFX_TOP : GFX_BOTTOM, onTop ? SWAP_OX : 0, y0[i], y1[i]);
+        for (int i = 0; i < n; i++) copy_rows(&g_bot, 0, g_bot.w, onTop ? GFX_TOP : GFX_BOTTOM, 0, y0[i], y1[i]);
     }
     if (top || full) {
         int n = ui_take_bands(1, y0, y1);

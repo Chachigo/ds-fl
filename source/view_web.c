@@ -155,7 +155,7 @@ int web_touch(App *a, Input *in)
     if (in->down & (KEY_B | KEY_START)) return 1;
     if (in->down & KEY_A) return failed ? 2 : 1;
     if (!in->tdown && !in->tup) return 0;
-    if (in->ty < TITLE_H && in->tx >= BW - 24) return 1;
+    if (in->ty < TITLE_H && in->tx >= LW - 24) return 1;
     if (in->ty >= SY(154) - 4 && in->ty < DOCK_Y) {
         int x = in->tx;
         if (failed) return x >= SX(40) && x < SX(126) ? 2 : x >= SX(128) && x < SX(216) ? 1 : 0;

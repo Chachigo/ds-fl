@@ -13,7 +13,7 @@
 #define NROWS ((DOCK_Y - GRID_Y - 4) / KROW)
 #define KEY_W SX(24)
 #define GRID_X KEY_W
-#define STEP_PX ((BW - KEY_W - 8) / 16)
+#define STEP_PX ((LW - KEY_W - 8) / 16)
 #define GRID_W (16 * STEP_PX)
 #define TB ((TITLE_H - 16) / 2) // title-bar buttons: y offset (0 on the DS)
 #define CP_X SX(86) // Copy, Paste, then the tools
@@ -469,7 +469,7 @@ void piano_touch(App *a, Input *in)
     if (in->tdown) {
         a->drag = D_NONE;
         if (y < TITLE_H) {
-            if (x >= TOOL_X && x < BW) {
+            if (x >= TOOL_X && x < LW) {
                 int t = tool_at(x);
                 if (t == T_DEL && a->prMarks) delete_marked(a);
                 else {
@@ -485,7 +485,7 @@ void piano_touch(App *a, Input *in)
         }
         if (y < GRID_Y) {
             if (pr_pages(a) > 1) {
-                a->prPage = (a->prPage + (x < BW / 2 ? pr_pages(a) - 1 : 1)) % pr_pages(a);
+                a->prPage = (a->prPage + (x < LW / 2 ? pr_pages(a) - 1 : 1)) % pr_pages(a);
                 ui_mark_all(a);
             }
             return;

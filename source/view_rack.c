@@ -539,7 +539,7 @@ static void set_len(App *a, int len)
     ui_mark_all(a);
 }
 
-#define SE_X ((BW - SE_W) / 2)
+#define SE_X ((LW - SE_W) / 2)
 #define SE_Y SY(26)
 #define SE_W 184
 #define SE_H 142
@@ -644,7 +644,7 @@ void rack_touch(App *a, Input *in)
                 app_status(a, a->followLock ? "View locked: it stays on this page" : "View follows the playhead");
                 ui_mark_all(a);
             } else if (pages(a) > 1 && x >= SX(196) - 2) {
-                a->rackPage = (a->rackPage + (x < (SX(196) + BW) / 2 - 4 ? pages(a) - 1 : 1)) % pages(a);
+                a->rackPage = (a->rackPage + (x < (SX(196) + LW) / 2 - 4 ? pages(a) - 1 : 1)) % pages(a);
                 ui_mark_all(a);
             }
             return;

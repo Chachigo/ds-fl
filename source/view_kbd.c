@@ -8,7 +8,7 @@
 
 #define KW SX(25)
 #define KH SY(22)
-#define KX0 ((BW - 10 * KW) / 2)
+#define KX0 ((LW - 10 * KW) / 2)
 #define KY0 SY(48)
 #define BX(v) (KX0 + SX(v)) // bottom row: buttons at SX offsets
 
@@ -97,7 +97,7 @@ void kb_input(App *a, Input *in)
     }
     if (!in->tdown) return;
     int x = in->tx, y = in->ty, n = (int)strlen(a->kbBuf), max = kb_max(a);
-    if (y >= DOCK_Y || (y < TITLE_H && x >= BW - 22)) {
+    if (y >= DOCK_Y || (y < TITLE_H && x >= LW - 22)) {
         a->kbOpen = 0;
         ui_mark_all(a);
         return;
