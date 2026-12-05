@@ -14,8 +14,8 @@ SRCS    := $(filter-out source/ui_ds.c,$(wildcard source/*.c source/syrum/*.c $(
 OBJS    := $(SRCS:%.c=$(BUILD)/obj/%.o)
 
 ARCH    := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
-CFLAGS  := -std=gnu11 -g -O2 -Wall -Wno-format-truncation -mword-relocations -ffunction-sections $(ARCH) \
-           -D__3DS__ -DDSFL_3DS -Itests/stubs -Isource -I$(DEVKITPRO)/libctru/include
+CFLAGS  := -std=gnu11 -g -O2 -MMD -MP -Wall -Wno-format-truncation -mword-relocations -ffunction-sections $(ARCH) \
+           -D__3DS__ -DDSFL_3DS -DDSFL_WIDE -Itests/stubs -Isource -I$(DEVKITPRO)/libctru/include
 LDFLAGS := -specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(BUILD)/$(TARGET).map
 LIBS    := -L$(DEVKITPRO)/libctru/lib -lctru -lm
 
@@ -37,6 +37,8 @@ $(ROMFS):
 
 $(TARGET).3dsx: $(BUILD)/$(TARGET).elf $(BUILD)/$(TARGET).smdh | $(ROMFS)
 	3dsxtool $< $@ --smdh=$(BUILD)/$(TARGET).smdh --romfs=$(ROMFS)
+
+-include $(OBJS:.o=.d)
 
 clean:
 	rm -rf $(BUILD) $(TARGET).3dsx $(TARGET).cia

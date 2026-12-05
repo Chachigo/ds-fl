@@ -74,14 +74,15 @@ void leaveCriticalSection(int old)
 extern Surf g_bot;
 void ui_rows(const Surf *s, int y0, int y1);
 void ui_present(int bot, int top);
-#define ST_Y 156
+#define ST_Y (GH - 36)
 static void boot_status(const char *msg, int done, int total)
 {
-    gfx_fill(&g_bot, 0, ST_Y, GW, GH - ST_Y, RGBC(24, 24, 32));
-    gfx_text_c(&g_bot, F_SMALL, 0, GW, ST_Y + 6, msg, RGBC(255, 255, 255));
+    gfx_fill(&g_bot, 0, ST_Y, g_bot.w, GH - ST_Y, RGBC(24, 24, 32));
+    gfx_text_c(&g_bot, F_SMALL, 0, g_bot.w, ST_Y + 6, msg, RGBC(255, 255, 255));
     if (total > 0) {
-        gfx_rect(&g_bot, 28, ST_Y + 22, 200, 8, RGBC(160, 160, 176));
-        gfx_fill(&g_bot, 30, ST_Y + 24, 196 * done / total, 4, RGBC(255, 160, 40));
+        int bx = (g_bot.w - 200) / 2;
+        gfx_rect(&g_bot, bx, ST_Y + 22, 200, 8, RGBC(160, 160, 176));
+        gfx_fill(&g_bot, bx + 2, ST_Y + 24, 196 * done / total, 4, RGBC(255, 160, 40));
     }
     ui_rows(&g_bot, ST_Y, GH);
     ui_present(1, 0);
@@ -153,9 +154,9 @@ void touchRead(DsTouch *d)
 {
     touchPosition t;
     hidTouchRead(&t);
-    int x = t.px * 4 / 5, y = t.py * 4 / 5; // ui_3ds.c shows the DS picture x1.25 on the full bottom screen
-    x = x < 0 ? 0 : x > 255 ? 255 : x;
-    y = y < 0 ? 0 : y > 191 ? 191 : y;
+    int x = t.px, y = t.py; // g_bot is laid out 1:1 for the bottom screen (DSFL_WIDE)
+    x = x < 0 ? 0 : x > BW - 1 ? BW - 1 : x;
+    y = y < 0 ? 0 : y > GH - 1 ? GH - 1 : y;
     memset(d, 0, sizeof(*d));
     d->px = d->rawx = (u16)x;
     d->py = d->rawy = (u16)y;

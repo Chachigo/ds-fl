@@ -11,15 +11,20 @@
 #include "logo_data.h"
 
 static Col s_botPx[GW * GH], s_topPx[GW * GH];
-Surf g_bot = { s_botPx }, g_top = { s_topPx };
+Surf g_bot = { s_botPx, BW, GH }, g_top = { s_topPx, TW, GH };
+// Which screen buffer a surface (or a gfx_sub window of it) draws into: 1 = top.
+static int scr_of(const Surf *s) { return s->px >= s_topPx && s->px < s_topPx + GW * GH; }
+static Col *base_of(const Surf *s) { return scr_of(s) ? s_topPx : s_botPx; }
 
 void ui_mark_all(App *a) { a->dirtyBot = a->dirtyTop = 1; }
 
 static int s_bn[2], s_b0[2][2], s_b1[2][2];
 void ui_rows(const Surf *s, int y0, int y1)
 {
-    int k = s == &g_top;
+    int k = scr_of(s), oy = (int)(s->px - base_of(s)) / GW;
     if (y1 <= y0) return;
+    y0 += oy;
+    y1 += oy;
     for (int i = 0; i < s_bn[k]; i++)
         if (y0 <= s_b1[k][i] + 8 && y1 >= s_b0[k][i] - 8) {
             if (y0 < s_b0[k][i]) s_b0[k][i] = y0;
@@ -162,7 +167,8 @@ void ui_fruit(Surf *s, int x, int y)
     for (int j = 0; j < ICON_H; j++)
         for (int i = 0; i < ICON_W; i++) {
             uint16_t c = k_icon[j * ICON_W + i];
-            if ((c & 0x8000) && (unsigned)(x + i) < GW && (unsigned)(y + j) < GH) s->px[(y + j) * GW + x + i] = (Col)c;
+            if ((c & 0x8000) && (unsigned)(x + i) < (unsigned)s->w && (unsigned)(y + j) < (unsigned)s->h)
+                s->px[(y + j) * GW + x + i] = (Col)c;
         }
 }
 
@@ -937,9 +943,10 @@ static void ov_restore(Surf *s, int k)
             r.h += r.y;
             r.y = 0;
         }
-        if (r.x + r.w > GW) r.w = GW - r.x;
-        if (r.y + r.h > GH) r.h = GH - r.y;
-        for (int j = 0; j < r.h; j++) memcpy(&s->px[(r.y + j) * GW + r.x], &s_clean[k][(r.y + j) * GW + r.x], r.w * sizeof(Col));
+        if (r.x + r.w > s->w) r.w = s->w - r.x;
+        if (r.y + r.h > s->h) r.h = s->h - r.y;
+        Col *clean = s_clean[k] + (s->px - base_of(s));
+        for (int j = 0; j < r.h; j++) memcpy(&s->px[(r.y + j) * GW + r.x], &clean[(r.y + j) * GW + r.x], r.w * sizeof(Col));
     }
     s_ovN[k] = 0;
 }
@@ -1034,7 +1041,7 @@ int ui_draw(App *a)
         ui_rows(vs, 0, GH);
         s_ovValid[0] = has_heads(a, 0);
         if (s_ovValid[0]) {
-            memcpy(s_clean[0], vs->px, sizeof(s_clean[0]));
+            memcpy(s_clean[0], base_of(vs), sizeof(s_clean[0]));
             s_ovN[0] = 0;
             draw_heads(a, vs, 0);
         }
@@ -1065,7 +1072,7 @@ int ui_draw(App *a)
         } else draw_panel(a, ps);
         s_ovValid[1] = has_heads(a, 1);
         if (s_ovValid[1]) {
-            memcpy(s_clean[1], ps->px, sizeof(s_clean[1]));
+            memcpy(s_clean[1], base_of(ps), sizeof(s_clean[1]));
             s_ovN[1] = 0;
             draw_heads(a, ps, 1);
         }

@@ -6,7 +6,7 @@
 #include "skin.h"
 
 static Col s_px[GW * GH];
-static Surf s_card = { s_px };
+static Surf s_card = { s_px, TW, GH };
 
 static void pill(Surf *s, int x, int y, const char *t, Col c)
 {
@@ -127,7 +127,7 @@ static void chunk_end(PngW *w)
 
 static int png_write(const char *path, const Surf *s, int scale)
 {
-    const uint32_t W = GW * scale, H = GH * scale, row = 1 + W * 3, raw = row * H;
+    const uint32_t W = s->w * scale, H = s->h * scale, row = 1 + W * 3, raw = row * H;
     const uint32_t blocks = (raw + 65534) / 65535, zlen = 2 + blocks * 5 + raw + 4;
     FILE *f = fopen(path, "wb");
     if (!f) return 0;

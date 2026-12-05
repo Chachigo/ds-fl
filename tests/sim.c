@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include "ui.h"
+#include "skin.h"
 
 u16 VRAM_A[256 * 192];
 static u16 s_topVram[256 * 256];
@@ -175,8 +177,9 @@ void keysSetRepeat(u8 a, u8 b)
 }
 void touchRead(touchPosition *d)
 {
-    d->px = (u16)tx;
-    d->py = (u16)ty;
+    // the script taps DS coordinates; the wide layout scales them like the screens
+    d->px = (u16)(tx * BW / 256);
+    d->py = (u16)(ty * GH / 192);
 }
 
 void soundEnable(void) {}
@@ -336,6 +339,36 @@ static void put_px(FILE *f, u16 c)
     fputc(((c >> 5) & 31) * 255 / 31, f);
     fputc(((c >> 10) & 31) * 255 / 31, f);
 }
+#ifdef DSFL_WIDE
+// ui_ds.c is left out: the dump reads the surfaces themselves (top 400 wide, bottom 320).
+void ui_init(void) {}
+void ui_present(int bot, int top)
+{
+    int y0[2], y1[2];
+    if (bot) ui_take_bands(0, y0, y1);
+    if (top) ui_take_bands(1, y0, y1);
+}
+static void dump_surf(FILE *f, const Surf *s)
+{
+    static u16 row[GW];
+    for (int y = 0; y < GH; y++) {
+        const u16 *p = s->px + y * GW;
+        if (skin_apply(p, row, GW)) p = row;
+        for (int x = 0; x < TW; x++) put_px(f, x < s->w ? p[x] : 0);
+    }
+}
+static void dump(const char *name)
+{
+    char p[128];
+    snprintf(p, sizeof(p), "/tmp/sim/%s.ppm", name);
+    FILE *f = fopen(p, "wb");
+    fprintf(f, "P6 %d %d 255\n", TW, GH * 2 + 4);
+    dump_surf(f, &g_top);
+    for (int i = 0; i < TW * 4; i++) put_px(f, 0);
+    dump_surf(f, &g_bot);
+    fclose(f);
+}
+#else
 static void dump(const char *name)
 {
     char p[128];
@@ -347,6 +380,7 @@ static void dump(const char *name)
     for (int i = 0; i < 256 * 192; i++) put_px(f, VRAM_A[i]);
     fclose(f);
 }
+#endif
 
 static void put16(FILE *f, int v)
 {
