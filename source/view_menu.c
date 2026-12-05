@@ -270,8 +270,12 @@ void menu_settings_info(App *a, Surf *s)
     int y = SET_Y0 + 6 * SET_DY + 3, v, f, m;
     ui_panel(s, 4, y, 248, 44);
     audio_cpu_split(&v, &f, &m);
+#ifdef DSFL_3DS
+    snprintf(t, sizeof(t), "3DS  |  ARM11  |  audio %lu Hz", (unsigned long)audio_rate());
+#else
     snprintf(t, sizeof(t), "%s  |  ARM9 %s  |  audio %lu Hz", isDSiMode() ? "DSi mode" : "DS mode", isDSiMode() ? "133 MHz" : "67 MHz",
             (unsigned long)audio_rate());
+#endif
     gfx_text_fit(s, F_SMALL, 8, y + 2, 240, t, C_TEXT);
     snprintf(t, sizeof(t), "CPU %d%%   notes %d%%  effects %d%%  master %d%%", a->cpu, v, f, m);
     gfx_text_fit(s, F_SMALL, 8, y + 15, 240, t, a->cpu > 70 ? C_REC : C_ACCENT);
