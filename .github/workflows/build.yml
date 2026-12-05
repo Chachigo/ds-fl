@@ -117,7 +117,7 @@ jobs:
           cp out/DS-FL.nds DS-FL.nds
           bash tools/package.sh "$TAG" library dist
           cp DS-FL.nds "dist/DS-FL-${TAG}.nds"
-          cp out3ds/DS-FL.cia "dist/DS-FL-${TAG}.cia"
+          cp out3ds/DS-FL.cia dist/DS-FL.cia # fixed name: the README QR code points to latest/download/DS-FL.cia
           cp out3ds/DS-FL.3dsx "dist/DS-FL-${TAG}.3dsx"
       - name: Release
         if: steps.ver.outputs.skip != '1'

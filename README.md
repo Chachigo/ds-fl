@@ -44,8 +44,12 @@ already inside.
 You need a 3DS (any model) with [Luma3DS](https://3ds.hacks.guide/) and FBI, plus `sd:/3ds/dspfirm.cdc`
 for sound (run DSP1 once if you don't have it).
 
-1. Get the `.cia` (`DS-FL-v<version>.cia`) from the [releases](../../releases) page, copy it to the SD card
-   and install it with FBI. To update, install the new `.cia` over the old one: your songs and samples stay.
+1. Get `DS-FL.cia` from the [releases](../../releases) page, copy it to the SD card and install it with FBI.
+   Or skip the SD card: in FBI choose Remote Install > Scan QR Code and scan this code, which always points
+   to the latest release. To update, install the new `.cia` over the old one: your songs and samples stay.
+
+   <img src="docs/3ds-qr.png" alt="QR code for FBI Remote Install of the latest DS-FL.cia" width="160">
+
 2. Start DS-FL from the HOME Menu. The first start copies the sounds to `sd:/dsfl`, with a progress bar.
    Your own samples and songs live there too, exactly like on the DSi.
 

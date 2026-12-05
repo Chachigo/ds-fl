@@ -20,6 +20,10 @@ Install
      "Install and delete CIA" (or "Install CIA" to keep the file).
   3. Go back to the HOME Menu and start DS-FL.
 
+  No computer at hand? In FBI choose Remote Install > Scan QR Code and
+  scan the QR code in the README on GitHub. It downloads and installs
+  the latest DS-FL.cia over Wi-Fi.
+
   The first start copies the sounds to sd:/dsfl. A progress bar shows
   how far along it is. Later starts skip this.
 
