@@ -94,7 +94,7 @@ int ui_splash(int frame)
     s_spl = gfx_sub(&g_top, SOX, SOY, SPW, SPH);
     if (full) {
         for (int y = 0; y < GH; y++) {
-            int sy = y < SOY ? 0 : y >= SOY + SPH ? SPH - 1 : y - SOY;
+            int sy = y < SOY ? (y - SOY) & 3 : y >= SOY + SPH ? SPH - 4 + ((y - SOY) & 3) : y - SOY; // keep the 4-row stripes
             const uint16_t *r = &k_splTop[sy * SPW];
             Col *d = &g_top.px[y * GW];
             for (int x = 0; x < TW; x++) d[x] = r[x < SOX ? 0 : x >= SOX + SPW ? SPW - 1 : x - SOX];

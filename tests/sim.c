@@ -274,8 +274,21 @@ static FILE *s_ovLog;
 static char s_ovSeen[400][96];
 static int s_ovSeenN;
 static const char *next_shot_name(void);
+// A gfx_sub window of a screen: track its text on the screen itself, in screen coordinates.
+static const void *norm(const void *sv, int *x, int *y)
+{
+    const Surf *s = sv, *b = s->px >= g_top.px && s->px < g_top.px + GW * GH   ? &g_top
+                             : s->px >= g_bot.px && s->px < g_bot.px + GW * GH ? &g_bot
+                                                                               : NULL;
+    if (!b) return sv;
+    long o = s->px - b->px;
+    *x += (int)(o % GW);
+    *y += (int)(o / GW);
+    return b;
+}
 void sim_text_clear(const void *s, int x, int y, int w, int h)
 {
+    s = norm(s, &x, &y);
     int j = 0;
     for (int i = 0; i < s_ntb; i++) {
         TxtBox *b = &s_tb[i];
@@ -288,6 +301,7 @@ void sim_text_clear(const void *s, int x, int y, int w, int h)
 }
 void sim_overlay(const void *s, int x, int y, int w, int h)
 {
+    s = norm(s, &x, &y);
     int j = 0;
     for (int i = 0; i < s_ntb; i++) {
         TxtBox *b = &s_tb[i];
@@ -310,6 +324,7 @@ static void ov_log(const TxtBox *b, const char *t, int x, int y)
 static void add_box(const void *s, int x, int y, int w, int h, const char *t, int obj)
 {
     if (w <= 0 || h <= 0) return;
+    s = norm(s, &x, &y);
     for (int i = 0; i < s_ntb; i++) {
         TxtBox *b = &s_tb[i];
         if (b->s != s || (b->obj && obj)) continue;

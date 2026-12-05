@@ -42,43 +42,47 @@ SyrBands g_syrDirty[2];
 #define C_TAB HEXC(0x2A2E33)
 #define C_TAB_ON HEXC(0x474E56)
 
-#define COL_X 8
-#define COL_W 240
+// Both Syrum screens are laid out BW x GH (the DS's 256x192, 320x240 on the 3DS): the overview
+// sits in a centred BW-wide window of the top surface, so the X screen swap keeps touch 1:1.
+#define SX(v) ((v) * BW / 256)
+#define SY(v) ((v) * GH / 192)
+#define COL_X ((BW - COL_W) / 2)
+#define COL_W (NWHITE * WKEY_W)
 
-#define TAB_Y 4
-#define ROW_H 14
-#define ROWA_Y 22
-#define ROWA_H 15
-#define KR1_Y 41
-#define KR_H 47
-#define KR2_Y 88
-#define KEYS_Y 140
-#define KEYS_H 48
-#define SIDE_W 16
+#define TAB_Y SY(4)
+#define ROW_H SY(14)
+#define ROWA_Y SY(22)
+#define ROWA_H SY(15)
+#define KR1_Y SY(41)
+#define KR_H SY(47)
+#define KR2_Y (KR1_Y + KR_H)
+#define KEYS_Y SY(140)
+#define KEYS_H SY(48)
+#define SIDE_W SX(16)
 #define GAP 4
-#define CANVAS_Y 41
-#define CANVAS_H 77
-#define SHAPE_Y 122
+#define CANVAS_Y SY(41)
+#define CANVAS_H SY(77)
+#define SHAPE_Y SY(122)
 #define NWHITE 15
-#define WKEY_W 16
-#define BKEY_W 10
-#define BKEY_H 30
-#define PAD_H 22
+#define WKEY_W SX(16)
+#define BKEY_W SX(10)
+#define BKEY_H SY(30)
+#define PAD_H SY(22)
 #define PAD_GAP 4
 
-#define HDR_H 18
-#define LOGO_W 64
-#define PRESET_X 76
-#define PRESET_W 104
-#define PRESET_Y 1
+#define HDR_H SY(18)
+#define LOGO_W SX(64)
+#define PRESET_X SX(76)
+#define PRESET_W SX(104)
+#define PRESET_Y ((HDR_H - 1 - PRESET_H) / 2)
 #define PRESET_H 15
-#define PAN_W 118
-#define PAN_X0 8
-#define PAN_X1 130
-#define UP_Y 22
-#define UP_H 96
-#define LO_Y 122
-#define LO_H 66
+#define PAN_W ((COL_W - GAP) / 2)
+#define PAN_X0 COL_X
+#define PAN_X1 (PAN_X0 + PAN_W + GAP)
+#define UP_Y (HDR_H + 4)
+#define UP_H SY(96)
+#define LO_Y (UP_Y + UP_H + 4)
+#define LO_H (GH - LO_Y - 4)
 #define PT_H 13
 #define NAME_Y 15
 #define NAME_H 15
@@ -86,7 +90,7 @@ SyrBands g_syrDirty[2];
 #define NB_Y 39
 #define NB_H 12
 #define WT_Y 53
-#define WT_H 41
+#define WT_H (UP_H - WT_Y - 2)
 
 enum { PG_OSCA, PG_OSCB, PG_FILTER, PG_MOD, PG_FX, PG_GLOBAL, NPAGES };
 static const char *const k_tabs[NPAGES] = { "OSC A", "OSC B", "FILTER", "MOD", "FX", "GLOBAL" };
@@ -428,7 +432,7 @@ static int build(W *w)
             n = add(w, n, COL_X, ROWA_Y, SIDE_W, ROWA_H, W_BTN, A_DONE, 0);
             n = add(w, n, rightX, ROWA_Y, SIDE_W, ROWA_H, W_BTN, A_COPY, 0);
             n = add(w, n, COL_X, CANVAS_Y, COL_W, CANVAS_H, W_CANVAS, 0, 0);
-            for (int i = 0; i < 6; i++) n = add(w, n, COL_X + i * 40, SHAPE_Y, 40, ROW_H, W_SHAPE, i, 0);
+            for (int i = 0; i < 6; i++) n = add(w, n, COL_X + i * (COL_W / 6), SHAPE_Y, COL_W / 6, ROW_H, W_SHAPE, i, 0);
         } else {
             n = add(w, n, selX, ROWA_Y, selW, ROWA_H, W_SEL, P_A_TBL + b, 0);
             n = add(w, n, COL_X, ROWA_Y, SIDE_W, ROWA_H, W_TOGGLE, P_A_ON + b, 0);
@@ -451,7 +455,7 @@ static int build(W *w)
         break;
     }
     case PG_MOD: {
-        for (int i = 0; i < 4; i++) n = add(w, n, COL_X + i * 60, ROWA_Y, 60, ROWA_H, W_SEG, SEG_MOD, i);
+        for (int i = 0; i < 4; i++) n = add(w, n, COL_X + i * (COL_W / 4), ROWA_Y, COL_W / 4, ROWA_H, W_SEG, SEG_MOD, i);
         if (s_mod == 0) {
             int r[5] = { P_E1_A, P_E1_H, P_E1_D, P_E1_S, P_E1_R };
             n = knob_row(w, n, KR1_Y, r, 5);
@@ -467,7 +471,7 @@ static int build(W *w)
         break;
     }
     case PG_FX: {
-        for (int i = 0; i < 3; i++) n = add(w, n, COL_X + i * 80, ROWA_Y, 80, ROWA_H, W_SEG, SEG_FX, i);
+        for (int i = 0; i < 3; i++) n = add(w, n, COL_X + i * (COL_W / 3), ROWA_Y, COL_W / 3, ROWA_H, W_SEG, SEG_FX, i);
         if (s_fx == 0) {
             int r[4] = { P_D_MODE, P_D_DRIVE, P_D_TONE, P_D_MIX };
             n = knob_row(w, n, KR1_Y, r, 4);
@@ -487,7 +491,7 @@ static int build(W *w)
         n = add(w, n, COL_X + hw + GAP, ROWA_Y, hw, ROWA_H, W_SEL, S_SCALE, 0);
         int r1[4] = { P_POLY, P_GLIDE, P_VELO, P_MASTER };
         n = knob_row(w, n, KR1_Y, r1, 4);
-        int bw = (COL_W - 3 * GAP) / 4, bh = 20, y2 = KR2_Y + 5, y3 = KR2_Y + KR_H + 1 - bh;
+        int bw = (COL_W - 3 * GAP) / 4, bh = SY(20), y2 = KR2_Y + SY(5), y3 = KR2_Y + KR_H + 1 - bh;
         int a1[4] = { A_HOLD, A_CHORDS, A_STRUM, A_SAVE };
         for (int i = 0; i < 4; i++) n = add(w, n, COL_X + i * (bw + GAP), y2, bw, bh, W_BTN, a1[i], 0);
         for (int i = 0; i < 3; i++) n = add(w, n, COL_X + i * (bw + GAP), y3, bw, bh, W_BTN, A_CTYPE, i);
@@ -575,7 +579,7 @@ static void env_shape(int which, int w, int *lvl, int *segX)
 
 static void env_graph(Surf *s, int x, int y, int w, int h, int which)
 {
-    int lvl[256], seg[6], y16[256], gw = w - 8, gx = x + 4, top = y + 5, bh = h - 9;
+    int lvl[BW], seg[6], y16[BW], gw = w - 8, gx = x + 4, top = y + 5, bh = h - 9;
     grid(s, x, y, w, h);
     env_shape(which, gw, lvl, seg);
     for (int i = 0; i < gw; i++) y16[i] = (top + bh) * 16 - lvl[i] * bh * 16 / 4096;
@@ -624,7 +628,7 @@ static int lfo_at(int shape, uint32_t ph)
 
 static void lfo_graph(Surf *s, int x, int y, int w, int h, int i)
 {
-    int b = i * LFO_STRIDE, y16[256], gw = w - 8, gx = x + 4, mid = y + h / 2, amp = (h - 10) / 2, sh = PT[P_L1_SHAPE + b];
+    int b = i * LFO_STRIDE, y16[BW], gw = w - 8, gx = x + 4, mid = y + h / 2, amp = (h - 10) / 2, sh = PT[P_L1_SHAPE + b];
     grid(s, x, y, w, h);
     for (int k = 0; k < gw; k++) y16[k] = mid * 16 - lfo_at(sh, (uint32_t)((uint64_t)k * 0xFFFFFFFFu / (gw - 1))) * amp * 16 / 32768;
     plot(s, gx, y16, gw, C_ACC_LT, 16, mid, 6);
@@ -640,7 +644,7 @@ static int filter_cut_shown(void)
 
 static void filter_graph(Surf *s, int x, int y, int w, int h)
 {
-    int y16[256], gw = w - 8, gx = x + 4, top = y + 4, bh = h - 8, zero = top + bh * 18 / 48;
+    int y16[BW], gw = w - 8, gx = x + 4, top = y + 4, bh = h - 8, zero = top + bh * 18 / 48;
     const int16_t *fr = k_fresp[PT[P_F_TYPE]][PT[P_F_RES] >> 3];
     int cut16 = filter_cut_shown() / 12;
     grid(s, x, y, w, h);
@@ -659,7 +663,7 @@ static int tanh_q15(int v)
 
 static void fx_graph(Surf *s, int x, int y, int w, int h, int which)
 {
-    int gw = w - 8, gx = x + 4, top = y + 4, bh = h - 8, y16[256];
+    int gw = w - 8, gx = x + 4, top = y + 4, bh = h - 8, y16[BW];
     int mix = PT[which == 0 ? P_D_MIX : which == 1 ? P_DL_MIX : P_RV_MIX];
     Col c = mix ? C_ACC_LT : C_DIM;
     grid(s, x, y, w, h);
@@ -701,7 +705,7 @@ static void fx_graph(Surf *s, int x, int y, int w, int h, int which)
     }
 }
 
-enum { WT_NW = 76, WT_AMP = 8, WT_DX = 4, WT_DY = 3, WT_W = PAN_W - 6 };
+enum { WT_NW = SX(76), WT_AMP = SY(8), WT_DX = 4, WT_DY = 3, WT_W = PAN_W - 6 };
 
 static Col (*s_wtCache)[SYR_FRAMES][WT_W * WT_H];
 static uint32_t s_wtKey[2][SYR_FRAMES];
@@ -804,7 +808,7 @@ static void draw_meter(Surf *s)
     int ml, mr;
     syrum_meter(&ml, &mr);
     int tw = ink_w(SF_SMALL, "MASTER"), bw = 3, mh = 11, total = tw + 5 + 2 * bw + 1;
-    int bx = GW - COL_X - LOGO_W + (LOGO_W - total) / 2, mx = bx + tw + 5, my = (HDR_H - 1 - mh) / 2;
+    int bx = BW - COL_X - LOGO_W + (LOGO_W - total) / 2, mx = bx + tw + 5, my = (HDR_H - 1 - mh) / 2;
     for (int ch = 0; ch < 2; ch++) {
         int xx = mx + ch * (bw + 1), len = meter_len(ch ? mr : ml);
         gfx_fill(s, xx, my, bw, mh, C_DISP);
@@ -814,8 +818,8 @@ static void draw_meter(Surf *s)
 
 static void draw_header(Surf *s)
 {
-    gfx_grad(s, 0, 0, GW, HDR_H - 1, HEXC(0x2C3137), HEXC(0x21252A));
-    gfx_hline(s, 0, HDR_H - 1, GW, C_EDGE);
+    gfx_grad(&g_top, 0, 0, g_top.w, HDR_H - 1, HEXC(0x2C3137), HEXC(0x21252A)); // full width
+    gfx_hline(&g_top, 0, HDR_H - 1, g_top.w, C_EDGE);
     int l, r;
     gfx_text_ink(SF_LOGO, "SYRUM", &l, &r);
     gfx_text(s, SF_LOGO, COL_X + (LOGO_W - (r - l)) / 2 - l, (HDR_H - 1 - cap_h(SF_LOGO)) / 2 - cap_top(SF_LOGO), "SYRUM", C_TEXT);
@@ -825,7 +829,7 @@ static void draw_header(Surf *s)
     if (s_toastT > 0) text_box(s, SF_SMALL, PRESET_X + 10, PRESET_Y, PRESET_W - 20, PRESET_H, s_toast, C_ACC_LT);
     else text_box(s, SF_SMALL, PRESET_X + 10, PRESET_Y, PRESET_W - 20, PRESET_H, s_name, C_TEXT);
     int tw = ink_w(SF_SMALL, "MASTER"), bw = 3, total = tw + 5 + 2 * bw + 1;
-    text_left(s, SF_SMALL, GW - COL_X - LOGO_W + (LOGO_W - total) / 2, 0, HDR_H - 1, "MASTER", C_TEXT);
+    text_left(s, SF_SMALL, BW - COL_X - LOGO_W + (LOGO_W - total) / 2, 0, HDR_H - 1, "MASTER", C_TEXT);
     draw_meter(s);
 }
 
@@ -970,13 +974,21 @@ static void draw_ctx(Surf *s)
     info_row(s, x, LO_Y, PAN_W, LO_H, la, b, lb, d);
 }
 
+static Surf s_topWin;
+static Surf *top_surf(void)
+{
+    if (g_top.w == BW) return &g_top;
+    s_topWin = gfx_sub(&g_top, (g_top.w - BW) / 2, 0, BW, GH);
+    return &s_topWin;
+}
+
 static void top_update(int force, int anim)
 {
-    Surf *s = &g_top;
+    Surf *s = top_surf();
     s_rr = (s_rr + 1) % 5;
     int moved = 0;
     if (force) {
-        gfx_fill(s, 0, 0, GW, GH, C_BG);
+        gfx_fill(&g_top, 0, 0, g_top.w, GH, C_BG);
         mark(0, 0, GH);
     }
     int ml, mr;
@@ -1224,7 +1236,7 @@ static void draw_widget(Surf *s, const W *g)
 static void bottom_full(const W *w, int n)
 {
     Surf *s = &g_bot;
-    gfx_fill(s, 0, 0, GW, GH, C_BG);
+    gfx_fill(s, 0, 0, s->w, GH, C_BG);
     if (!s_draw || (s_page != PG_OSCA && s_page != PG_OSCB)) {
         int two = s_page <= PG_FILTER, hh = two ? 2 * KR_H + 1 : KR_H + 1;
         gfx_fill(s, COL_X, KR1_Y, COL_W, hh, C_EDGE);
@@ -1600,7 +1612,7 @@ static void top_touch_down(int x, int y)
         if (in_rect(x, y, PRESET_X, 0, PRESET_W, HDR_H)) {
             step_preset(x < PRESET_X + PRESET_W / 2 ? -1 : 1);
             s_botFull = 1;
-        } else if (x >= GW - COL_X - LOGO_W) {
+        } else if (x >= BW - COL_X - LOGO_W) {
             s_swap = 0;
             syrum_host_swap(0);
         }
